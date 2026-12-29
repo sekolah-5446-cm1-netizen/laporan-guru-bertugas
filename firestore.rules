@@ -1,0 +1,75 @@
+rules_version = '2';
+// Kawalan akses Sistem Laporan Guru Bertugas. Tampal dalam Firebase: Firestore Database > Rules > Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function akar() { return /databases/$(db)/documents; }
+    function peranan() { return get(/$(akar())/pengguna/$(request.auth.uid)).data.peranan; }
+    function ada(senarai) { return request.auth != null && exists(/$(akar())/pengguna/$(request.auth.uid)) && peranan() in senarai; }
+    function lihat() { return ada(['lihat', 'guru', 'ketua', 'pentadbir']); }
+    function guru() { return ada(['guru', 'ketua', 'pentadbir']); }
+    function ketua() { return ada(['ketua', 'pentadbir']); }
+    function pentadbir() { return ada(['pentadbir']); }
+    function cap() { return request.resource.data._oleh == request.auth.uid && request.resource.data._masa == request.time; }
+
+    // Akaun pertama menjadi pentadbir. Akaun lain menunggu kelulusan.
+    match /sistem/mula {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(/$(akar())/pengguna/$(request.auth.uid)).data.peranan == 'pentadbir';
+    }
+    match /pengguna/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid || pentadbir();
+      allow list: if pentadbir();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nama', 'emel', 'peranan', 'didaftar'])
+        && request.resource.data.nama is string && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 120
+        && request.resource.data.emel == request.auth.token.email && request.resource.data.didaftar == request.time
+        && (request.resource.data.peranan == 'menunggu'
+          || request.resource.data.peranan == 'pentadbir' && !exists(/$(akar())/sistem/mula) && getAfter(/$(akar())/sistem/mula).data.uid == uid);
+      // Pentadbir tidak boleh menukar peranan sendiri, jadi sentiasa ada seorang pentadbir.
+      allow update: if pentadbir() && request.auth.uid != uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['peranan'])
+        && request.resource.data.peranan in ['menunggu', 'lihat', 'guru', 'ketua', 'pentadbir'];
+    }
+
+    // Kunci tarikh: hanya satu laporan di luar tong sampah bagi setiap tarikh.
+    function aktif(id, t) { return existsAfter(/$(akar())/laporan/$(id)) && !('padam' in getAfter(/$(akar())/laporan/$(id)).data) && getAfter(/$(akar())/laporan/$(id)).data.tarikh == t; }
+    match /tarikh/{t} {
+      allow get: if lihat();
+      allow create: if guru() && request.resource.data.keys().hasOnly(['laporan']) && aktif(request.resource.data.laporan, t);
+      allow update: if guru() && request.resource.data.keys().hasOnly(['laporan']) && aktif(request.resource.data.laporan, t)
+        && (resource.data.laporan == request.resource.data.laporan || !aktif(resource.data.laporan, t));
+      allow delete: if guru() && !aktif(resource.data.laporan, t);
+    }
+    match /laporan/{id} {
+      function baharu() { return request.resource.data; }
+      function sahBentuk() {
+        return cap() && baharu().tarikh is string && baharu().tarikh.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && baharu().status in ['draf', 'hantar']
+          && baharu().dikemas is number && baharu().sig is string && baharu().sig.size() < 250000
+          && ('padam' in baharu() || getAfter(/$(akar())/tarikh/$(baharu().tarikh)).data.laporan == id);
+      }
+      // Kandungan yang berubah mesti membawa versi baharu, supaya pengesahan lama terbatal.
+      function versiJujur() {
+        return baharu().diff(resource.data).affectedKeys().hasOnly(['padam', '_oleh', '_masa'])
+          || !exists(/$(akar())/semakan/$(id)) || get(/$(akar())/semakan/$(id)).data.versi != baharu().dikemas;
+      }
+      allow read: if lihat();
+      allow create: if guru() && sahBentuk();
+      allow update: if guru() && sahBentuk() && versiJujur();
+      allow delete: if pentadbir();
+    }
+    match /semakan/{id} {
+      allow read: if lihat();
+      allow create, update: if pentadbir() && cap() && request.resource.data.sig is string && request.resource.data.sig.size() < 250000;
+      allow delete: if pentadbir();
+    }
+    match /jadual/{isnin} {
+      allow read: if lihat();
+      allow create, update: if ketua() && cap() && isnin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow delete: if ketua();
+    }
+    match /tetapan/{id} {
+      allow read: if lihat();
+      allow create, update: if cap() && (id == 'umum' && pentadbir() || id == 'salinanjadual' && ketua());
+    }
+  }
+}

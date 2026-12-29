@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>Sistem laporan guru bertugas</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="gaya.css"></head><body class="belum">
+<div id="jalur"><div class="isi"><span id="hariini"></span><div id="akaun" hidden><span id="akaun-nama"></span><button type="button" id="b-pengguna" hidden>Pengguna</button><button type="button" id="b-keluar">Log keluar</button></div><div id="saiz" role="group" aria-label="Saiz teks">Saiz teks <button type="button" id="z0" data-z="0.9" aria-label="Teks kecil">A-</button><button type="button" id="z1" data-z="1" aria-label="Teks biasa">A</button><button type="button" id="z2" data-z="1.15" aria-label="Teks besar">A+</button></div></div></div>
+<div id="kepala"><div class="isi"><img src="logo.png" alt="Lencana SK LB Johnson"><div><b>Sekolah Kebangsaan LB Johnson</b><span>71760 Bandar Enstek, Negeri Sembilan Darul Khusus</span></div></div></div>
+<nav id="menu" aria-label="Menu utama"><div class="isi"><a href="#utama">Utama</a><a href="#jadual">Jadual</a><a href="#borang">Isi laporan</a><a href="#rekod">Rekod</a><a href="#semakan">Semakan<i id="bilsemak" hidden></i></a><a href="#rumusan">Rumusan mingguan</a><a href="#panduan">Panduan</a></div></nav>
+<div id="mk" class="isi"><section class="panel kad"><form id="mk-f" hidden><h1 id="mk-tajuk">Log masuk</h1><p>Untuk guru dan pentadbir sekolah ini sahaja.</p>
+<div id="mk-nama-k" hidden><label for="mk-nama">Nama penuh</label><input id="mk-nama" autocomplete="name" maxlength="120"></div>
+<label for="mk-emel">Emel</label><input id="mk-emel" type="email" autocomplete="username"><label for="mk-laluan">Kata laluan</label><input id="mk-laluan" type="password" autocomplete="current-password">
+<div class="alat" style="margin-top:22px"><button class="utama" id="mk-hantar">Log masuk</button><button type="button" id="mk-tukar"></button><button type="button" id="mk-lupa">Lupa kata laluan</button></div></form>
+<div id="mk-tunggu" hidden><h1>Menunggu kelulusan</h1><p>Akaun anda sudah didaftarkan. Pentadbir sekolah perlu menetapkan peranan anda sebelum anda boleh melihat rekod.</p><div class="alat"><button type="button" class="utama" id="mk-semak">Semak semula</button><button type="button" id="mk-keluar">Log keluar</button></div></div>
+<p id="mk-kata" role="status">Menyambung...</p></section></div>
+<dialog id="pg" aria-label="Pengguna"><h2>Pengguna</h2><p>Tetapkan peranan setiap akaun. Pastikan anda kenal orang itu sebelum meluluskannya.</p><div id="pg-isi"></div><p id="pg-kata" role="status"></p><div class="alat"><button type="button" id="pg-tutup">Tutup</button></div></dialog>
+<div id="app" class="isi">
+<div id="makluman" role="status">Memuatkan rekod...</div>
+
+<div data-v="utama">
+<section class="panel kad"><div class="kepala"><div><h1>Minggu bertugas</h1><p id="julat"></p></div><div class="alat"><button type="button" id="mgl">Minggu lepas</button><button type="button" id="mgk">Minggu ini</button><button type="button" id="mgd">Minggu depan</button></div></div><div id="hari5"></div></section>
+<div id="nombor"></div>
+<div class="dualajur"><section class="panel kad"><h2>Kehadiran guru, 10 laporan terkini</h2><div id="graf"></div></section><section class="panel kad senarai"><h2>Perlu tindakan</h2><div id="tindakan"></div></section></div>
+</div>
+
+<div data-v="borang">
+<header id="atas" class="panel"><div><h1 id="tajukborang">Laporan Guru Bertugas</h1><p>Laporan <span id="untuk"></span>. Ruang bertanda * perlu diisi.</p></div>
+<div id="angka"><div id="bulat" role="img" aria-label="Peratus kehadiran guru"><span><b id="peratus"></b>hadir</span></div><div><b id="xhadir"></b>tidak hadir</div><div><b id="lengkap"></b>bahagian siap</div></div></header>
+<main>
+<form id="borang-f" class="panel" autocomplete="off">
+<nav id="langkah" aria-label="Langkah borang"></nav>
+<section><h2>Bahagian A: Maklumat bertugas</h2><p>Pilih tarikh dahulu. Kalau minggu itu ada dalam jadual, nama guru dan pelapor diisi sendiri.</p>
+<div class="dua">
+<div><label class="w" for="tarikh">Tarikh</label><input id="tarikh" type="date"></div>
+<div><label class="w" for="minggu">Minggu ke</label><input id="minggu" inputmode="numeric"></div>
+</div>
+<label for="tahun">Tahun di kepala surat <small>Biar kosong untuk ikut tahun pada tarikh, atau tulis sesi seperti 2025/2026.</small></label><input id="tahun">
+<label for="guru"><span class="w">Nama guru bertugas</span> <small>Satu nama sebaris.</small></label><textarea id="guru" rows="6"></textarea>
+</section>
+<section hidden><h2>Bahagian B: Kehadiran guru</h2>
+<div class="dua">
+<div><label class="w" for="hadir">Kehadiran guru</label><input id="hadir" inputmode="numeric"></div>
+<div><label class="w" for="jumlah">Jumlah sepatutnya</label><input id="jumlah" inputmode="numeric"></div>
+</div>
+<label class="semak" for="semua"><input type="checkbox" id="semua">Semua guru hadir</label>
+<div id="takhadir"><div class="lab">Guru tidak hadir</div><div id="senarai"></div><button type="button" id="tambah">Tambah guru</button></div>
+</section>
+<section hidden><h2>Bahagian C: Catatan hari ini</h2><p>Tulis tanda sempang (-) kalau tiada apa-apa untuk dicatat.</p>
+<div class="labtul"><label class="w" for="ucapan">Ucapan Guru Besar atau Penolong Kanan</label><button type="button" data-pek="ucapan" hidden>Perkemas ayat</button></div><textarea id="ucapan" rows="3"></textarea><p class="pek" id="pek-ucapan" role="status" hidden></p>
+<div class="labtul"><label class="w" for="pelawat">Pelawat</label><button type="button" data-pek="pelawat" hidden>Perkemas ayat</button></div><textarea id="pelawat" rows="3"></textarea><p class="pek" id="pek-pelawat" role="status" hidden></p>
+<div class="labtul"><label class="w" for="lain">Hal-hal lain</label><button type="button" data-pek="lain" hidden>Perkemas ayat</button></div><textarea id="lain" rows="4"></textarea><p class="pek" id="pek-lain" role="status" hidden></p>
+</section>
+<section hidden><h2>Bahagian D: Tandatangan dan hantar</h2>
+<label class="w" for="pelapor">Nama guru yang melapor</label><input id="pelapor" list="dl"><datalist id="dl"></datalist>
+<div class="labtul"><label class="w" for="tt1">Tandatangan pelapor</label><button type="button" id="padam1">Padam tandatangan</button></div>
+<canvas id="tt1" class="tt" width="480" height="160" aria-label="Ruang tandatangan pelapor"></canvas>
+<p>Tandatangan dengan jari, pen atau tetikus.</p>
+<div class="alat"><button type="button" class="utama" id="hantar">Hantar untuk semakan</button><button type="button" id="draf">Simpan draf</button></div>
+<div id="semula"><button type="button" id="baharu">Mula laporan baharu</button></div></section>
+<p id="auto" role="status" style="margin:22px 0 0"></p>
+<div id="kaki"><button type="button" id="balik">Kembali</button><button type="button" id="undur" hidden>Kembalikan isian tadi</button><button type="button" id="terus" class="utama">Seterusnya</button></div>
+</form>
+<section id="kanan" class="panel" aria-label="Pratonton laporan">
+<div id="aksi"><button type="button" id="pdf" data-simpan="pdf" hidden>Simpan PDF</button><button type="button" id="word" data-simpan="word" hidden>Simpan Word</button><button type="button" id="salin">Salin teks</button></div>
+<div class="kertas" id="pratonton"></div>
+<div id="amaran"></div>
+</section>
+</main></div>
+
+<div data-v="rekod"><section class="panel kad"><div class="kepala"><h1>Rekod laporan</h1><div class="alat"><button type="button" id="csv" hidden>Muat turun senarai (CSV)</button><button type="button" id="btong">Tong sampah</button><button type="button" id="rreset">Reset</button></div></div>
+<div id="tapis"><div><label for="cari">Cari</label><input id="cari" type="search" placeholder="Nama guru, minggu atau kandungan"></div><div><label for="tbulan">Bulan</label><select id="tbulan"></select></div><div><label for="tstatus">Status</label><select id="tstatus"><option value="">Semua</option><option value="draf">Draf</option><option value="baru">Belum disemak</option><option value="semula">Perlu semak semula</option><option value="sah">Disahkan</option></select></div></div>
+<div id="senarairekod"></div></section>
+<section class="panel kad"><h2>Backup semua data</h2><p>Satu fail untuk semua laporan, tandatangan, pengesahan, jadual dan tetapan. Simpan sekurang-kurangnya sekali sebulan.</p><div class="alat"><button type="button" class="utama" id="bbackup" hidden>Simpan backup</button><button type="button" id="bpulih">Pulihkan daripada backup</button><input type="file" id="fbackup" accept=".json,application/json" hidden></div></section></div>
+
+<div data-v="semakan"><div class="dualajur"><section class="panel kad senarai"><h1>Semakan pentadbir</h1><p>Laporan yang menunggu pengesahan.</p><div id="senaraisemak"></div></section>
+<section class="panel kad" id="panelsemak"><h2>Pengesahan laporan</h2><p id="tiadapilih">Pilih satu laporan untuk disemak.</p>
+<form id="semak-f" hidden><div class="kertas" id="kertassemak"></div><div id="amaransemak"></div>
+<label class="w" for="pn">Nama pentadbir</label><input id="pn"><label class="w" for="pj">Jawatan</label><select id="pj"><option value="">Pilih jawatan</option><option>Guru Besar</option><option>Guru Penolong Kanan Pentadbiran</option><option>Guru Penolong Kanan HEM</option><option>Guru Penolong Kanan Kokurikulum</option><option>Guru Penolong Kanan Petang</option></select><label class="w" for="pt">Tarikh semakan</label><input id="pt" type="date">
+<div class="labtul"><label class="w" for="tt2">Tandatangan pentadbir</label><button type="button" id="padam2">Padam tandatangan</button></div><canvas id="tt2" class="tt" width="480" height="160" aria-label="Ruang tandatangan pentadbir"></canvas>
+<button type="submit" class="utama">Sahkan laporan</button></form></section></div></div>
+
+<div data-v="jadual"><section class="panel kad"><div class="kepala"><h1>Jadual bertugas mingguan</h1><div class="alat"><button type="button" class="utama" id="jubah" hidden>Ubah jadual</button><button type="button" id="jpdf" hidden>Simpan PDF</button><button type="button" id="jpdfs" hidden>Semua minggu (PDF)</button><button type="button" id="jbaru" hidden>Tambah minggu</button><button type="button" id="jreset" hidden>Reset</button></div></div>
+<div id="jpilihk"><label for="jpilih">Minggu</label><select id="jpilih"></select></div><div id="jpapar" class="gulung" tabindex="0" role="region" aria-label="Jadual minggu yang dipilih"></div></section>
+<section class="panel kad" id="jborang" hidden><form id="jadual-f"><h2>Butiran minggu</h2>
+<div class="tiga"><div><label class="w" for="jmula">Tarikh dalam minggu itu</label><input id="jmula" type="date"></div><div><label class="w" for="jminggu">Minggu ke</label><input id="jminggu" inputmode="numeric"></div><div><label for="jkump">Kumpulan</label><input id="jkump"></div></div>
+<div class="dua"><div><label for="jguru"><span class="w">Nama guru bertugas</span> <small>Nama penuh, satu nama sebaris. Butiran lain diisi sendiri dan boleh diubah.</small></label><textarea id="jguru" rows="10"></textarea></div><div><p class="lab">Nama pendek <small>Nama ini yang keluar dalam petak jadual.</small></p><div id="jpendek"></div></div></div>
+<h2 style="margin-top:32px">Pembahagian tugas</h2><table class="t stack tugas"><thead><tr><th>Hari</th><th>Dewan terbuka</th><th>Pintu pagar C</th><th>Pintu pagar A1</th><th>Pintu pagar A2</th><th>Buku laporan</th><th>RMT/Kantin</th></tr></thead><tbody><tr><td data-l="Hari"><b>Isnin</b></td><td data-l="Dewan terbuka"><div id="tg-dewan-0" data-tg="dewan" data-h="0" data-nama="Dewan terbuka Isnin"></div></td><td data-l="Pintu pagar C"><div id="tg-c-0" data-tg="c" data-h="0" data-nama="Pintu pagar C Isnin"></div></td><td data-l="Pintu pagar A1"><div id="tg-a1-0" data-tg="a1" data-h="0" data-nama="Pintu pagar A1 Isnin"></div></td><td data-l="Pintu pagar A2"><div id="tg-a2-0" data-tg="a2" data-h="0" data-nama="Pintu pagar A2 Isnin"></div></td><td data-l="Buku laporan"><select id="jp0" aria-label="Buku laporan Isnin"></select></td><td data-l="RMT/Kantin"><div id="tg-rmt-0" data-tg="rmt" data-h="0" data-nama="RMT/Kantin Isnin"></div></td></tr><tr><td data-l="Hari"><b>Selasa</b></td><td data-l="Dewan terbuka"><div id="tg-dewan-1" data-tg="dewan" data-h="1" data-nama="Dewan terbuka Selasa"></div></td><td data-l="Pintu pagar C"><div id="tg-c-1" data-tg="c" data-h="1" data-nama="Pintu pagar C Selasa"></div></td><td data-l="Pintu pagar A1"><div id="tg-a1-1" data-tg="a1" data-h="1" data-nama="Pintu pagar A1 Selasa"></div></td><td data-l="Pintu pagar A2"><div id="tg-a2-1" data-tg="a2" data-h="1" data-nama="Pintu pagar A2 Selasa"></div></td><td data-l="Buku laporan"><select id="jp1" aria-label="Buku laporan Selasa"></select></td><td data-l="RMT/Kantin"><div id="tg-rmt-1" data-tg="rmt" data-h="1" data-nama="RMT/Kantin Selasa"></div></td></tr><tr><td data-l="Hari"><b>Rabu</b></td><td data-l="Dewan terbuka"><div id="tg-dewan-2" data-tg="dewan" data-h="2" data-nama="Dewan terbuka Rabu"></div></td><td data-l="Pintu pagar C"><div id="tg-c-2" data-tg="c" data-h="2" data-nama="Pintu pagar C Rabu"></div></td><td data-l="Pintu pagar A1"><div id="tg-a1-2" data-tg="a1" data-h="2" data-nama="Pintu pagar A1 Rabu"></div></td><td data-l="Pintu pagar A2"><div id="tg-a2-2" data-tg="a2" data-h="2" data-nama="Pintu pagar A2 Rabu"></div></td><td data-l="Buku laporan"><select id="jp2" aria-label="Buku laporan Rabu"></select></td><td data-l="RMT/Kantin"><div id="tg-rmt-2" data-tg="rmt" data-h="2" data-nama="RMT/Kantin Rabu"></div></td></tr><tr><td data-l="Hari"><b>Khamis</b></td><td data-l="Dewan terbuka"><div id="tg-dewan-3" data-tg="dewan" data-h="3" data-nama="Dewan terbuka Khamis"></div></td><td data-l="Pintu pagar C"><div id="tg-c-3" data-tg="c" data-h="3" data-nama="Pintu pagar C Khamis"></div></td><td data-l="Pintu pagar A1"><div id="tg-a1-3" data-tg="a1" data-h="3" data-nama="Pintu pagar A1 Khamis"></div></td><td data-l="Pintu pagar A2"><div id="tg-a2-3" data-tg="a2" data-h="3" data-nama="Pintu pagar A2 Khamis"></div></td><td data-l="Buku laporan"><select id="jp3" aria-label="Buku laporan Khamis"></select></td><td data-l="RMT/Kantin"><div id="tg-rmt-3" data-tg="rmt" data-h="3" data-nama="RMT/Kantin Khamis"></div></td></tr><tr><td data-l="Hari"><b>Jumaat</b></td><td data-l="Dewan terbuka"><div id="tg-dewan-4" data-tg="dewan" data-h="4" data-nama="Dewan terbuka Jumaat"></div></td><td data-l="Pintu pagar C"><div id="tg-c-4" data-tg="c" data-h="4" data-nama="Pintu pagar C Jumaat"></div></td><td data-l="Pintu pagar A1"><div id="tg-a1-4" data-tg="a1" data-h="4" data-nama="Pintu pagar A1 Jumaat"></div></td><td data-l="Pintu pagar A2"><div id="tg-a2-4" data-tg="a2" data-h="4" data-nama="Pintu pagar A2 Jumaat"></div></td><td data-l="Buku laporan"><select id="jp4" aria-label="Buku laporan Jumaat"></select></td><td data-l="RMT/Kantin"><div id="tg-rmt-4" data-tg="rmt" data-h="4" data-nama="RMT/Kantin Jumaat"></div></td></tr></tbody></table><div id="jsemak" class="pek" role="status"></div>
+<div class="tiga"><div><label for="jrum">Laporan mingguan</label><select id="jrum"></select></div><div><label for="jb1">Kebersihan dan keceriaan Tahap 1</label><input id="jb1"></div><div><label for="jb2">Kebersihan dan keceriaan Tahap 2</label><input id="jb2"></div></div>
+<div class="dua"><div><label for="jnh">Hari Program Nilam</label><select id="jnh"><option>Isnin</option><option>Selasa</option><option>Rabu</option><option>Khamis</option><option>Jumaat</option></select></div><div><p class="lab">Guru Program Nilam</p><div data-tg="nilam" data-h="0" data-nama="Program Nilam" id="tg-nilam-0"></div></div></div>
+<div class="alat" style="margin-top:24px"><button type="submit" class="utama">Simpan minggu</button><button type="button" id="jbatal">Batal</button><button type="button" id="jpadam" class="bahaya" hidden>Padam minggu</button></div></form></section>
+<section class="panel kad" id="jtetap" hidden><form id="tetap-f"><h2>Tetapan</h2><div class="dua"><div><label for="tjumlah">Jumlah guru sepatutnya <small>Diisi sendiri dalam laporan baharu.</small></label><input id="tjumlah" inputmode="numeric"></div><div><label for="ttahun">Tahun atau sesi <small>Biar kosong untuk ikut tarikh, atau tulis seperti 2025/2026.</small></label><input id="ttahun"></div></div><label for="tcatatan">Catatan di bawah jadual <small>Satu catatan sebaris. Nombor ditambah sendiri.</small></label><textarea id="tcatatan" rows="7"></textarea><div class="alat" style="margin-top:20px"><button type="submit">Simpan tetapan</button></div></form></section></div>
+
+<div data-v="rumusan"><section class="panel kad"><div class="kepala"><div><h1>Rumusan mingguan</h1><p>Gabungan laporan harian minggu yang dipilih. Draf tidak dikira.</p></div><div class="alat"><button type="button" class="utama" id="rpdf" hidden>Simpan PDF</button><button type="button" id="rsalin">Salin teks</button></div></div><label for="rminggu">Minggu</label><select id="rminggu"></select><div id="rum" class="rum"></div></section></div>
+
+<div data-v="panduan"><section class="panel kad" id="panduan-k"><h1>Panduan</h1><ol>
+<li><b>Isi laporan</b>Guru bertugas memilih tarikh, mengisi empat bahagian, menandatangani dan menghantar.</li>
+<li><b>Semakan</b>Pentadbir membuka laporan yang dihantar, menandatangani dan mengesahkannya.</li>
+<li><b>Selepas pengesahan</b>Kalau laporan diubah, pengesahan terbatal dan laporan perlu disemak semula.</li>
+<li><b>Simpan fail</b>PDF dan Word boleh disimpan daripada borang atau Rekod pada bila-bila masa. Draf disimpan sendiri semasa anda menaip.</li></ol></section>
+<section class="panel kad"><h2>Siapa boleh buat apa</h2><p>Pentadbir menetapkan peranan melalui butang Pengguna di bahagian atas halaman.</p><table class="t"><thead><tr><th>Peranan</th><th>Boleh buat</th></tr></thead><tbody><tr><td><b>Guru bertugas</b></td><td>Mengisi, menghantar, mengubah laporan dan memindahkannya ke tong sampah</td></tr><tr><td><b>Ketua kumpulan</b></td><td>Semua di atas, serta mengurus jadual</td></tr><tr><td><b>Pentadbir</b></td><td>Semua di atas, serta mengesahkan laporan, mengubah tetapan, memadam kekal dan meluluskan pengguna</td></tr><tr><td><b>Lihat sahaja</b></td><td>Melihat rekod sahaja</td></tr></tbody></table><p style="margin-top:16px">Untuk kes murid yang sensitif, tulis kelas sahaja dan bukan nama penuh, sebab laporan ini dibaca ramai.</p></section></div>
+</div>
+<footer><div class="isi"><p><b>Sekolah Kebangsaan LB Johnson</b><br>71760 Bandar Enstek<br>Negeri Sembilan Darul Khusus</p><p><b>Privasi</b><br>Rekod disimpan dalam pangkalan data sekolah di Firebase dan hanya boleh dibaca oleh pengguna yang diluluskan.</p></div></footer>
+<dialog id="dlg" aria-label="Laporan"><div id="dlgisi"></div></dialog><div id="maklum" role="status"></div>
+<script src="jspdf.js"></script><script src="docx.js"></script><script src="dokumen.js"></script><script src="firebase.js"></script><script src="konfig.js"></script><script src="sambung.js"></script><script src="app.js"></script>
+</body></html>
