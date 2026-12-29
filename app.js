@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),F=['tarikh','minggu','tahun','guru','hadir
 const BULAN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const STATUS={draf:'Draf',baru:'Belum disemak',semula:'Perlu semak semula',sah:'Disahkan'},LANGKAH=['Maklumat','Kehadiran','Catatan','Tandatangan'];
 const lap=new Map,tong=new Map,sem=new Map,jad=new Map;let tet={},siap={laporan:false,semakan:false,jadual:false,tetapan:false};
-let db=null,downloads=null,sample=null,bolehSah=true,bolehJadual=true,bolehTulis=true,d,lama=null,isninPapar,pilihSemak=null,minggupilih=null;
+let db=null,downloads=null,sample=null,bolehSah=true,bolehJadual=true,bolehBuang=true,bolehTulis=true,d,lama=null,isninPapar,pilihSemak=null,minggupilih=null;
 const hariIni=()=>iso(new Date),tambah=(s,n)=>{const t=keTarikh(s);t.setDate(t.getDate()+n);return iso(t)},isnin=s=>{const t=keTarikh(s);return t?tambah(s,-((t.getDay()+6)%7)):''};
 const panjang=s=>{const t=keTarikh(s);return t?`${t.getDate()} ${BULAN[t.getMonth()]} ${t.getFullYear()}`:''};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -225,7 +225,7 @@ jadual(){
   const buka=bolehJadual&&(jborang||!m.size),kini=minggupilih||minggulap,id=buka?isnin($('jmula').value):kini;
   $('jpilih').innerHTML=(kini?'':'<option value="">Minggu baharu</option>')+j.map(([k,x])=>`<option value="${esc(k)}">Minggu ${esc(x.minggu)}${x.kumpulan?`, Kumpulan ${esc(x.kumpulan)}`:''} (${dmy(k)})${jad.has(k)?'':', daripada laporan'}</option>`).join('');$('jpilih').value=kini||'';$('jpilihk').hidden=!j.length||buka;
   $('jpapar').innerHTML=id?`${!buka&&minggulap?`<p>Nama guru diambil daripada laporan minggu ini.${bolehJadual?' Tekan Ubah jadual untuk mengisi tugas dan menyimpannya.':''}</p>`:''}<div class="kertas">${kertasJadual(modelJadual(id,buka?binaJadual():normal(m.get(id)),tet))}</div>`:`<div class="kosongan">${buka?'Pilih tarikh di bawah untuk melihat jadual.':'Belum ada jadual.'}</div>`;
-  $('jborang').hidden=!buka;$('jtetap').hidden=!bolehSah;$('jubah').hidden=!bolehJadual||buka||!kini;$('jbaru').hidden=!bolehJadual||buka;$('jreset').hidden=!bolehJadual||(buka&&jborang)||!jad.size&&!salinan;$('jbatal').hidden=!m.size;$('jpadam').hidden=!minggupilih;$('jpdf').hidden=!downloads||!kini;$('jpdfs').hidden=!downloads||!m.size||buka;
+  $('jborang').hidden=!buka;$('jtetap').hidden=!bolehSah;$('jubah').hidden=!bolehJadual||buka||!kini;$('jbaru').hidden=!bolehJadual||buka;$('jreset').hidden=!bolehBuang||(buka&&jborang)||!jad.size&&!salinan;$('jbatal').hidden=!m.size;$('jpadam').hidden=!minggupilih||!bolehBuang;$('jpdf').hidden=!downloads||!kini;$('jpdfs').hidden=!downloads||!m.size||buka;
 },
 rumusan(){
   const w=[...new Set([...semua().filter(x=>x.st!=='draf').map(x=>isnin(x.r.tarikh)),isnin(hariIni())])].sort().reverse(),v=$('rminggu').value;
@@ -298,7 +298,7 @@ const mingguTerbaik=()=>{const m=semuaJad(),k=isnin(hariIni());return m.has(k)?k
 $('jadual-f').onsubmit=async e=>{e.preventDefault();if(!db||!siap.jadual)return maklum('Jadual belum dapat dicapai. Cuba sebentar lagi.');
   const id=isnin($('jmula').value),r=binaJadual();if(!id||!r.minggu||!r.guru.length)return maklum('Isi tarikh, minggu dan nama guru dahulu.');
   if(id!==minggupilih&&jad.has(id))return maklum(`Minggu ${dmy(id)} sudah ada dalam senarai. Buka minggu itu untuk mengubahnya.`);
-  const dulu=minggupilih;try{await db.doc('jadual/'+id).set(r);if(dulu&&dulu!==id)await db.doc('jadual/'+dulu).delete();jad.set(id,r);bukaJadual(id);document.querySelector('[data-v=jadual]').scrollIntoView();maklum('Jadual sudah disimpan.')}catch(x){maklum(ralat(x))}};
+  const dulu=minggupilih;try{await db.doc('jadual/'+id).set(r);if(dulu&&dulu!==id&&bolehBuang)await db.doc('jadual/'+dulu).delete();jad.set(id,r);bukaJadual(id);document.querySelector('[data-v=jadual]').scrollIntoView();maklum('Jadual sudah disimpan.')}catch(x){maklum(ralat(x))}};
 $('jpdf').onclick=()=>{const id=minggupilih||minggulap,j=semuaJad().get(id);if(!j)return maklum('Simpan minggu ini dahulu.');if(jborang&&jadualBerubah())return maklum('Ada perubahan yang belum disimpan. Tekan Simpan minggu dahulu.');simpanFail(`Jadual_Bertugas_${id}.pdf`,()=>buatPdfJadual([[id,j]],tet))};
 $('jpdfs').onclick=()=>simpanFail(`Jadual_Bertugas_Semua_${hariIni()}.pdf`,()=>buatPdfJadual([...semuaJad()].sort((a,b)=>a[0].localeCompare(b[0])),tet));
 $('jpadam').onclick=()=>{const id=minggupilih;dialog(`<h2>Padam jadual minggu ${esc(jad.get(id)?.minggu)}?</h2><p>Laporan yang sudah dibuat tidak terjejas.</p>`,[['Ya, padam',async()=>{try{await simpanSalinan([id]);await db.doc('jadual/'+id).delete();jad.delete(id);bukaJadual(mingguTerbaik());maklum('Jadual sudah dipadam. Boleh dipulihkan melalui Reset.')}catch(e){maklum(ralatJ(e))}},'bahaya']])};
@@ -350,7 +350,7 @@ const hot=window.claude?.hot;hot?.snapshot(()=>d);hot?.ready?.(x=>{if(x?.th)mula
 const guna=n=>Promise.resolve(window.claude?.use?.(n)??null).catch(()=>null);
 guna('downloads').then(x=>{downloads=x;if(x)for(const i of['pdf','word','csv','rpdf','bbackup'])$(i).hidden=false;VIEW.jadual()});
 guna('sample').then(x=>{sample=x;if(x)document.querySelectorAll('[data-pek]').forEach(b=>b.hidden=false)});
-guna('user').then(async u=>{if(!u)return;try{bolehSah=await u.canEdit()!==false;bolehTulis=await u.can('data.write')!==false;bolehJadual=u.bolehJadual?await u.bolehJadual():bolehSah}catch{}for(const i of['hantar','draf'])$(i).disabled=!bolehTulis;papar()});
+guna('user').then(async u=>{if(!u)return;try{bolehSah=await u.canEdit()!==false;bolehTulis=await u.can('data.write')!==false;bolehJadual=u.bolehJadual?await u.bolehJadual():bolehSah;bolehBuang=u.bolehBuang?await u.bolehBuang():bolehJadual}catch{}for(const i of['hantar','draf'])$(i).disabled=!bolehTulis;$('rreset').hidden=!bolehBuang;papar()});
 const putus=()=>{$('makluman').hidden=false;$('makluman').textContent='Rekod tidak dapat dicapai sekarang. Borang masih boleh diisi dan disimpan sebagai PDF.'};
 let had=setTimeout(putus,10000);
 guna('db').then(x=>{

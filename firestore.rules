@@ -5,11 +5,12 @@ service cloud.firestore {
     function akar() { return /databases/$(db)/documents; }
     function peranan() { return get(/$(akar())/pengguna/$(request.auth.uid)).data.peranan; }
     function ada(senarai) { return request.auth != null && exists(/$(akar())/pengguna/$(request.auth.uid)) && peranan() in senarai; }
-    function lihat() { return ada(['lihat', 'guru', 'ketua', 'pentadbir']); }
-    function guru() { return ada(['guru', 'ketua', 'pentadbir']); }
     function ketua() { return ada(['ketua', 'pentadbir']); }
     function pentadbir() { return ada(['pentadbir']); }
-    function cap() { return request.resource.data._oleh == request.auth.uid && request.resource.data._masa == request.time; }
+    function penulis() { return request.auth != null ? request.auth.uid : 'tetamu'; }
+    function cap() { return request.resource.data._oleh == penulis() && request.resource.data._masa == request.time; }
+    // SISTEM TERBUKA: tanpa login, sesiapa boleh membaca semua rekod serta mengisi dan mengubah laporan dan jadual.
+    // Mengesahkan, tetapan, dan memadam kekal masih memerlukan login.
 
     // Akaun pertama menjadi pentadbir. Akaun lain menunggu kelulusan.
     match /sistem/mula {
@@ -28,23 +29,23 @@ service cloud.firestore {
           || request.resource.data.peranan == 'pentadbir' && !exists(/$(akar())/sistem/mula) && getAfter(/$(akar())/sistem/mula).data.uid == uid);
       // Pentadbir tidak boleh menukar peranan sendiri, jadi sentiasa ada seorang pentadbir.
       allow update: if pentadbir() && request.auth.uid != uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['peranan'])
-        && request.resource.data.peranan in ['menunggu', 'lihat', 'guru', 'ketua', 'pentadbir'];
+        && request.resource.data.peranan in ['menunggu', 'ketua', 'pentadbir'];
     }
 
     // Kunci tarikh: hanya satu laporan di luar tong sampah bagi setiap tarikh.
     function aktif(id, t) { return existsAfter(/$(akar())/laporan/$(id)) && !('padam' in getAfter(/$(akar())/laporan/$(id)).data) && getAfter(/$(akar())/laporan/$(id)).data.tarikh == t; }
     match /tarikh/{t} {
-      allow get: if lihat();
-      allow create: if guru() && request.resource.data.keys().hasOnly(['laporan']) && aktif(request.resource.data.laporan, t);
-      allow update: if guru() && request.resource.data.keys().hasOnly(['laporan']) && aktif(request.resource.data.laporan, t)
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['laporan']) && aktif(request.resource.data.laporan, t);
+      allow update: if request.resource.data.keys().hasOnly(['laporan']) && aktif(request.resource.data.laporan, t)
         && (resource.data.laporan == request.resource.data.laporan || !aktif(resource.data.laporan, t));
-      allow delete: if guru() && !aktif(resource.data.laporan, t);
+      allow delete: if !aktif(resource.data.laporan, t);
     }
     match /laporan/{id} {
       function baharu() { return request.resource.data; }
       function sahBentuk() {
         return cap() && baharu().tarikh is string && baharu().tarikh.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && baharu().status in ['draf', 'hantar']
-          && baharu().dikemas is number && baharu().sig is string && baharu().sig.size() < 250000
+          && baharu().keys().size() < 40 && baharu().dikemas is number && baharu().sig is string && baharu().sig.size() < 250000
           && ('padam' in baharu() || getAfter(/$(akar())/tarikh/$(baharu().tarikh)).data.laporan == id);
       }
       // Kandungan yang berubah mesti membawa versi baharu, supaya pengesahan lama terbatal.
@@ -52,23 +53,23 @@ service cloud.firestore {
         return baharu().diff(resource.data).affectedKeys().hasOnly(['padam', '_oleh', '_masa'])
           || !exists(/$(akar())/semakan/$(id)) || get(/$(akar())/semakan/$(id)).data.versi != baharu().dikemas;
       }
-      allow read: if lihat();
-      allow create: if guru() && sahBentuk();
-      allow update: if guru() && sahBentuk() && versiJujur();
+      allow read: if true;
+      allow create: if sahBentuk();
+      allow update: if sahBentuk() && versiJujur();
       allow delete: if pentadbir();
     }
     match /semakan/{id} {
-      allow read: if lihat();
+      allow read: if true;
       allow create, update: if pentadbir() && cap() && request.resource.data.sig is string && request.resource.data.sig.size() < 250000;
       allow delete: if pentadbir();
     }
     match /jadual/{isnin} {
-      allow read: if lihat();
-      allow create, update: if ketua() && cap() && isnin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow read: if true;
+      allow create, update: if cap() && isnin.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.resource.data.keys().size() < 30;
       allow delete: if ketua();
     }
     match /tetapan/{id} {
-      allow read: if lihat();
+      allow read: if true;
       allow create, update: if cap() && (id == 'umum' && pentadbir() || id == 'salinanjadual' && ketua());
     }
   }
