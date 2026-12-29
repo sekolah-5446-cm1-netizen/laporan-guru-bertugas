@@ -145,7 +145,9 @@ function resetRekod(){
 function sahResetRekod(){dialog(`<h2>Reset semua ${lap.size} laporan?</h2><p>Semua laporan, termasuk draf dan yang sudah disahkan, dipindahkan ke tong sampah untuk semua orang.</p>`,[['Ya, reset semua laporan',async()=>{let n=0;const l=[...lap];
   try{if(d.id)await lepasBorang();for(const[id,r]of l){await db.doc('laporan/'+id).set({...r,padam:Date.now()});maklum(`Memindahkan laporan ${++n} daripada ${l.length}...`)}maklum(`${n} laporan sudah dipindahkan ke tong sampah.`)}catch(e){maklum(`${n} daripada ${l.length} laporan dipindahkan sebelum terhenti. ${ralat(e)}`)}},'bahaya']])}
 // Jadual tiada tong sampah, jadi salinan keadaan sebelum reset atau padam yang terakhir disimpan dahulu.
-let salinan=null;
+let salinan=null,mintaMasuk=null;
+// Versi web terbuka: butang reset nampak kepada semua, tetapi hanya berjalan selepas log masuk.
+const perluMasuk=apa=>{if(bolehBuang)return false;dialog(`<h2>Log masuk dahulu</h2><p>${apa} hanya boleh dibuat oleh pentadbir atau ketua kumpulan. Selepas log masuk, tekan butang reset sekali lagi.</p>`,mintaMasuk?[['Log masuk',()=>{mintaMasuk()},'utama']]:[]);return true};
 async function simpanSalinan(ids){const x={masa:Date.now(),jadual:Object.fromEntries(ids.map(i=>[i,jad.get(i)]))};if(new Blob([JSON.stringify(x)]).size>24e4)throw{besar:true};await db.doc('tetapan/salinanjadual').set(x)}
 const ralatJ=e=>e?.besar?'Jadual terlalu banyak untuk disalin sekali gus. Simpan backup di halaman Rekod, kemudian padam minggu satu demi satu.':ralat(e);
 const masaT=m=>{const t=new Date(m);return`${dmy(iso(t))} ${String(t.getHours()).padStart(2,0)}:${String(t.getMinutes()).padStart(2,0)}`};
@@ -161,7 +163,7 @@ function sahResetJadual(){dialog(`<h2>Reset semua ${jad.size} minggu jadual?</h2
   try{await simpanSalinan(l);for(const id of l){await db.doc('jadual/'+id).delete();jad.delete(id);maklum(`Memadam minggu ${++n} daripada ${l.length}...`)}bukaJadual('');maklum(`${n} minggu jadual sudah direset.`)}catch(e){maklum(n?`${n} daripada ${l.length} minggu dipadam sebelum terhenti. ${ralatJ(e)}`:ralatJ(e))}},'bahaya']])}
 function sahPulihJadual(){const l=Object.entries(salinan.jadual),ganti=l.filter(([id])=>jad.has(id)).map(([id])=>dmy(id));dialog(`<h2>Pulihkan ${l.length} minggu jadual?</h2><p>${ganti.length?`Minggu bermula ${ganti.join(', ')} yang ada sekarang akan diganti dengan salinan itu.`:'Tiada jadual sekarang yang diganti.'}</p>`,[['Ya, pulihkan',async()=>{let n=0;
   try{for(const[id,r]of l){const x=normal(r);await db.doc('jadual/'+id).set(x);jad.set(id,x);maklum(`Memulihkan minggu ${++n} daripada ${l.length}...`)}bukaJadual(l.length===1?l[0][0]:mingguTerbaik());maklum(`${n} minggu jadual sudah dipulihkan.`)}catch(e){maklum(`${n} daripada ${l.length} minggu dipulihkan sebelum terhenti. ${ralat(e)}`)}},'utama']])}
-$('rreset').onclick=resetRekod;$('jreset').onclick=resetJadual;
+$('rreset').onclick=()=>perluMasuk('Reset laporan')||resetRekod();$('jreset').onclick=()=>perluMasuk('Reset jadual')||resetJadual();
 
 const semuaSiap=()=>Object.values(siap).every(Boolean);
 function backup(){if(!semuaSiap())return maklum('Rekod belum siap dimuatkan. Cuba sebentar lagi.');
@@ -225,7 +227,7 @@ jadual(){
   const buka=bolehJadual&&(jborang||!m.size),kini=minggupilih||minggulap,id=buka?isnin($('jmula').value):kini;
   $('jpilih').innerHTML=(kini?'':'<option value="">Minggu baharu</option>')+j.map(([k,x])=>`<option value="${esc(k)}">Minggu ${esc(x.minggu)}${x.kumpulan?`, Kumpulan ${esc(x.kumpulan)}`:''} (${dmy(k)})${jad.has(k)?'':', daripada laporan'}</option>`).join('');$('jpilih').value=kini||'';$('jpilihk').hidden=!j.length||buka;
   $('jpapar').innerHTML=id?`${!buka&&minggulap?`<p>Nama guru diambil daripada laporan minggu ini.${bolehJadual?' Tekan Ubah jadual untuk mengisi tugas dan menyimpannya.':''}</p>`:''}<div class="kertas">${kertasJadual(modelJadual(id,buka?binaJadual():normal(m.get(id)),tet))}</div>`:`<div class="kosongan">${buka?'Pilih tarikh di bawah untuk melihat jadual.':'Belum ada jadual.'}</div>`;
-  $('jborang').hidden=!buka;$('jtetap').hidden=!bolehSah;$('jubah').hidden=!bolehJadual||buka||!kini;$('jbaru').hidden=!bolehJadual||buka;$('jreset').hidden=!bolehBuang||(buka&&jborang)||!jad.size&&!salinan;$('jbatal').hidden=!m.size;$('jpadam').hidden=!minggupilih||!bolehBuang;$('jpdf').hidden=!downloads||!kini;$('jpdfs').hidden=!downloads||!m.size||buka;
+  $('jborang').hidden=!buka;$('jtetap').hidden=!bolehSah;$('jubah').hidden=!bolehJadual||buka||!kini;$('jbaru').hidden=!bolehJadual||buka;$('jreset').hidden=!bolehBuang&&!mintaMasuk||(buka&&jborang)||!jad.size&&!salinan;$('jbatal').hidden=!m.size;$('jpadam').hidden=!minggupilih||!bolehBuang;$('jpdf').hidden=!downloads||!kini;$('jpdfs').hidden=!downloads||!m.size||buka;
 },
 rumusan(){
   const w=[...new Set([...semua().filter(x=>x.st!=='draf').map(x=>isnin(x.r.tarikh)),isnin(hariIni())])].sort().reverse(),v=$('rminggu').value;
@@ -350,7 +352,7 @@ const hot=window.claude?.hot;hot?.snapshot(()=>d);hot?.ready?.(x=>{if(x?.th)mula
 const guna=n=>Promise.resolve(window.claude?.use?.(n)??null).catch(()=>null);
 guna('downloads').then(x=>{downloads=x;if(x)for(const i of['pdf','word','csv','rpdf','bbackup'])$(i).hidden=false;VIEW.jadual()});
 guna('sample').then(x=>{sample=x;if(x)document.querySelectorAll('[data-pek]').forEach(b=>b.hidden=false)});
-guna('user').then(async u=>{if(!u)return;try{bolehSah=await u.canEdit()!==false;bolehTulis=await u.can('data.write')!==false;bolehJadual=u.bolehJadual?await u.bolehJadual():bolehSah;bolehBuang=u.bolehBuang?await u.bolehBuang():bolehJadual}catch{}for(const i of['hantar','draf'])$(i).disabled=!bolehTulis;$('rreset').hidden=!bolehBuang;papar()});
+guna('user').then(async u=>{if(!u)return;try{bolehSah=await u.canEdit()!==false;bolehTulis=await u.can('data.write')!==false;bolehJadual=u.bolehJadual?await u.bolehJadual():bolehSah;bolehBuang=u.bolehBuang?await u.bolehBuang():bolehJadual}catch{}for(const i of['hantar','draf'])$(i).disabled=!bolehTulis;mintaMasuk=u.mintaMasuk||null;$('rreset').hidden=!bolehBuang&&!mintaMasuk;papar()});
 const putus=()=>{$('makluman').hidden=false;$('makluman').textContent='Rekod tidak dapat dicapai sekarang. Borang masih boleh diisi dan disimpan sebagai PDF.'};
 let had=setTimeout(putus,10000);
 guna('db').then(x=>{

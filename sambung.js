@@ -32,7 +32,7 @@ const db={
 // ---------- apa yang app.js guna ----------
 const ada=(...p)=>p.includes(saya?.peranan);
 const alat={db,
-  user:{canEdit:async()=>ada('pentadbir'),can:async()=>true,bolehJadual:async()=>true,bolehBuang:async()=>ada('ketua','pentadbir')},
+  user:{canEdit:async()=>ada('pentadbir'),can:async()=>true,bolehJadual:async()=>true,bolehBuang:async()=>ada('ketua','pentadbir'),mintaMasuk:()=>el('b-masuk').onclick()},
   downloads:{save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}};
 if(sedia&&K.ai){const m=FB.getGenerativeModel(FB.getAI(app,{backend:new FB.GoogleAIBackend()}),{model:K.ai});alat.sample=async p=>{const{response:r}=await m.generateContent(p);return{text:r.text(),truncated:r.candidates?.[0]?.finishReason==='MAX_TOKENS'}}}
 window.claude={use:n=>masuk.then(()=>alat[n]??null)};

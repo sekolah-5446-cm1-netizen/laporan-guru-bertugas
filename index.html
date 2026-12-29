@@ -67,7 +67,7 @@
 </section>
 </main></div>
 
-<div data-v="rekod"><section class="panel kad"><div class="kepala"><h1>Rekod laporan</h1><div class="alat"><button type="button" id="csv" hidden>Muat turun senarai (CSV)</button><button type="button" id="btong">Tong sampah</button><button type="button" id="rreset">Reset</button></div></div>
+<div data-v="rekod"><section class="panel kad"><div class="kepala"><h1>Rekod laporan</h1><div class="alat"><button type="button" id="csv" hidden>Muat turun senarai (CSV)</button><button type="button" id="btong">Tong sampah</button><button type="button" id="rreset">Reset laporan</button></div></div>
 <div id="tapis"><div><label for="cari">Cari</label><input id="cari" type="search" placeholder="Nama guru, minggu atau kandungan"></div><div><label for="tbulan">Bulan</label><select id="tbulan"></select></div><div><label for="tstatus">Status</label><select id="tstatus"><option value="">Semua</option><option value="draf">Draf</option><option value="baru">Belum disemak</option><option value="semula">Perlu semak semula</option><option value="sah">Disahkan</option></select></div></div>
 <div id="senarairekod"></div></section>
 <section class="panel kad"><h2>Backup semua data</h2><p>Satu fail untuk semua laporan, tandatangan, pengesahan, jadual dan tetapan. Simpan sekurang-kurangnya sekali sebulan.</p><div class="alat"><button type="button" class="utama" id="bbackup" hidden>Simpan backup</button><button type="button" id="bpulih">Pulihkan daripada backup</button><input type="file" id="fbackup" accept=".json,application/json" hidden></div></section></div>
@@ -79,7 +79,7 @@
 <div class="labtul"><label class="w" for="tt2">Tandatangan pentadbir</label><button type="button" id="padam2">Padam tandatangan</button></div><canvas id="tt2" class="tt" width="480" height="160" aria-label="Ruang tandatangan pentadbir"></canvas>
 <button type="submit" class="utama">Sahkan laporan</button></form></section></div></div>
 
-<div data-v="jadual"><section class="panel kad"><div class="kepala"><h1>Jadual bertugas mingguan</h1><div class="alat"><button type="button" class="utama" id="jubah" hidden>Ubah jadual</button><button type="button" id="jpdf" hidden>Simpan PDF</button><button type="button" id="jpdfs" hidden>Semua minggu (PDF)</button><button type="button" id="jbaru" hidden>Tambah minggu</button><button type="button" id="jreset" hidden>Reset</button></div></div>
+<div data-v="jadual"><section class="panel kad"><div class="kepala"><h1>Jadual bertugas mingguan</h1><div class="alat"><button type="button" class="utama" id="jubah" hidden>Ubah jadual</button><button type="button" id="jpdf" hidden>Simpan PDF</button><button type="button" id="jpdfs" hidden>Semua minggu (PDF)</button><button type="button" id="jbaru" hidden>Tambah minggu</button><button type="button" id="jreset" hidden>Reset jadual</button></div></div>
 <div id="jpilihk"><label for="jpilih">Minggu</label><select id="jpilih"></select></div><div id="jpapar" class="gulung" tabindex="0" role="region" aria-label="Jadual minggu yang dipilih"></div></section>
 <section class="panel kad" id="jborang" hidden><form id="jadual-f"><h2>Butiran minggu</h2>
 <div class="tiga"><div><label class="w" for="jmula">Tarikh dalam minggu itu</label><input id="jmula" type="date"></div><div><label class="w" for="jminggu">Minggu ke</label><input id="jminggu" inputmode="numeric"></div><div><label for="jkump">Kumpulan</label><input id="jkump"></div></div>
@@ -101,5 +101,5 @@
 </div>
 <footer><div class="isi"><p><b>Sekolah Kebangsaan LB Johnson</b><br>71760 Bandar Enstek<br>Negeri Sembilan Darul Khusus</p><p><b>Privasi</b><br>Rekod disimpan dalam pangkalan data sekolah di Firebase dan boleh dibaca oleh sesiapa yang ada link. Jangan tulis maklumat sulit tentang murid atau guru.</p></div></footer>
 <dialog id="dlg" aria-label="Laporan"><div id="dlgisi"></div></dialog><div id="maklum" role="status"></div>
-<script src="jspdf.js?v=85ba2cc3"></script><script src="docx.js?v=aee5cf06"></script><script src="dokumen.js?v=d4c94941"></script><script src="firebase.js?v=f48ee0eb"></script><script src="konfig.js?v=19fb049a"></script><script src="sambung.js?v=315be7af"></script><script src="app.js?v=12dbf39a"></script>
+<script src="jspdf.js?v=85ba2cc3"></script><script src="docx.js?v=aee5cf06"></script><script src="dokumen.js?v=d4c94941"></script><script src="firebase.js?v=f48ee0eb"></script><script src="konfig.js?v=19fb049a"></script><script src="sambung.js?v=61118e14"></script><script src="app.js?v=c14400e6"></script>
 </body></html>
